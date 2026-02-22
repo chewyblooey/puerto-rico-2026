@@ -11,7 +11,7 @@
 
 **Confirmed:**
 - ⚾ Baseball at Hiram Bithorn — Friday March 6, 7pm (guys night)
-- 💃 Girls night out — Friday March 6
+- 💃 Girls night out — Saturday March 7
 - 🌿 El Yunque day trip — Sunday March 8
 
 ---
@@ -70,19 +70,7 @@
 | ~10pm | **El Churry — Tripleta** 🔥 DO NOT skip this. |
 | 10:30pm+ | Optional: **La Factoria** (Old San Juan) — multi-room cocktail bar. Or **Calle San Sebastián** for a nightcap. Drop-off: El Cafetin. |
 
-### 💃 GIRLS NIGHT OUT
-
-| Time | Plan |
-|------|------|
-| 6:30pm | **Chloé** (Condado) — bougie atmosphere, good prices. Great start. |
-| 8:30pm | Walk to **Cocina Abierta** (Condado) — cocktails + tasting menu |
-| 10pm+ | **Pick your adventure:** |
-| | → **La Placita** (Santurce) — iconic Friday night energy, packed, tourist-heavy but worth it |
-| | → **Calle Cerra** — more local, best bar-hopping experience |
-| | → **Calle Loíza** — local/tourist mix, great strip |
-| | → **Kweens Klub** or **Oasis** for queer-friendly vibes 🏳️‍🌈 |
-
-> 💡 **Toddler handoff:** Guys leave ~5:30, girls leave ~6:30. Whoever leaves second handles bedtime.
+> 💡 **Toddler handoff:** Girls handle bedtime while guys are at the game.
 
 ---
 
@@ -98,9 +86,28 @@
 | 11:30am | Check into Loíza Airbnb — settle in, explore the property |
 | 12–3pm | Naps + grocery run (one adult handles it while kids sleep) |
 | 3–5pm | Walk the **Piñones boardwalk** — it's your backyard now. Kiosks, beach, chill vibes. |
-| 6pm | **Casita Miramar** (Miramar, ~20 min) — classic Puerto Rican dining, outdoor seating. Or order in if everyone's wiped from the move. |
+| 5pm | Everyone back, get ready for the split evening |
 
-> 💡 Moving with 3 toddlers IS the activity. Don't add more. Piñones in the afternoon is enough.
+### 💃 GIRLS NIGHT OUT — Saturday in Condado/Santurce
+
+| Time | Plan |
+|------|------|
+| 6:30pm | **Chloé** (Condado) — bougie atmosphere, good prices. Great start. |
+| 8:30pm | Walk to **Cocina Abierta** (Condado) — cocktails + tasting menu |
+| 10pm+ | **Pick your adventure:** |
+| | → **La Placita** (Santurce) — Saturday night is just as electric as Friday. Iconic. |
+| | → **Calle Cerra** — more local, best bar-hopping experience |
+| | → **Calle Loíza** — local/tourist mix, great strip |
+| | → **Kweens Klub** or **Oasis** for queer-friendly vibes 🏳️‍🌈 |
+
+### 🍽️ GUYS + KIDS — Saturday dinner
+
+| Time | Plan |
+|------|------|
+| 6pm | **Casita Miramar** (Miramar, ~20 min) — classic Puerto Rican dining, outdoor seating. Kid-friendly. |
+| | Or keep it easy: Piñones kiosks or order in. |
+
+> 💡 **Toddler handoff:** Guys handle bedtime while girls are out. Moving with 3 toddlers IS the activity — Piñones in the afternoon is enough before the split evening.
 
 ---
 
@@ -171,8 +178,8 @@
 |-----|------|-----------------|-----------------|---------|
 | 1 | Wed Mar 4 | Arrive + settle | Kites at El Morro | Café Cuatro Sombras / Pirilo Pizza |
 | 2 | Thu Mar 5 | El Escambrón beach | Old San Juan + Palomas | Santaella |
-| 3 | Fri Mar 6 | La Posita beach | Get ready | ⚾ Guys: Baseball / 💃 Girls: Condado → nightlife |
-| 4 | Sat Mar 7 | Pinky's + move to Loíza | Piñones boardwalk | Casita Miramar |
+| 3 | Fri Mar 6 | La Posita beach | Get ready | ⚾ Guys: Baseball + tripleta |
+| 4 | Sat Mar 7 | Pinky's + move to Loíza | Piñones boardwalk | 💃 Girls: Condado → nightlife |
 | 5 | Sun Mar 8 | El Yunque → Luquillo | Chill | Low-key dinner |
 | 6 | Mon Mar 9 | Drive to Ponce → La Guancha | Chill (nap in car) | Nice dinner |
 | 7 | Tue Mar 10 | Bistro Cafe → Ciencias? | ✈️ Depart | — |
