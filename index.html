@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puerto Rico Trip 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #e0e0e0; }
+  #map { width: 100%; height: 100vh; }
+  
+  .header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 1000;
+    background: linear-gradient(135deg, rgba(0,0,0,0.85), rgba(20,20,40,0.85));
+    backdrop-filter: blur(10px); padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid #ff6b35;
+  }
+  .header h1 { font-size: 1.3rem; font-weight: 700; color: #fff; }
+  .header h1 span { color: #ff6b35; }
+  .header .count { font-size: 0.85rem; color: #999; }
+
+  .filter-bar {
+    position: absolute; top: 52px; left: 0; right: 0; z-index: 1000;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+    padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px;
+    border-bottom: 1px solid #333; overflow-x: auto;
+  }
+  .filter-btn {
+    padding: 4px 12px; border-radius: 20px; border: 1px solid #444;
+    background: transparent; color: #ccc; font-size: 0.75rem; cursor: pointer;
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: #ff6b35; color: #ff6b35; }
+  .filter-btn.active { background: #ff6b35; border-color: #ff6b35; color: #fff; }
+
+  .leaflet-popup-content-wrapper {
+    background: #1a1a2e !important; border: 1px solid #ff6b35 !important;
+    border-radius: 10px !important; color: #e0e0e0 !important;
+  }
+  .leaflet-popup-tip { background: #1a1a2e !important; border-color: #ff6b35 !important; }
+  .leaflet-popup-content { margin: 12px !important; }
+  .popup-cat { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #ff6b35; margin-bottom: 4px; }
+  .popup-name { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .popup-desc { font-size: 0.85rem; color: #bbb; margin-bottom: 8px; line-height: 1.4; }
+  .popup-link { color: #ff6b35; text-decoration: none; font-size: 0.8rem; }
+  .popup-link:hover { text-decoration: underline; }
+  .popup-dist { font-size: 0.75rem; color: #777; margin-top: 4px; }
+
+  .legend {
+    position: absolute; bottom: 20px; left: 20px; z-index: 1000;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+    border-radius: 10px; padding: 12px 16px; border: 1px solid #333;
+    max-height: 40vh; overflow-y: auto;
+  }
+  .legend h3 { font-size: 0.8rem; color: #999; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.78rem; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🇵🇷 Puerto Rico <span>Trip 2026</span></h1>
+  <div class="count" id="count"></div>
+</div>
+<div class="filter-bar" id="filters"></div>
+<div id="map"></div>
+<div class="legend" id="legend"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA = [
+  // Original recommendations
+  {cat:"Restaurant",name:"Café Cuatro Sombras",loc:"Old San Juan",lat:18.4655,lng:-66.1175,desc:"Coffee stop in Old San Juan",link:"https://www.cafecuatrosombras.com",dist:"0 mi"},
+  {cat:"Restaurant / Bar",name:"Cadela del Vino",loc:"Old San Juan",lat:18.4648,lng:-66.1165,desc:"Wine bar in Old San Juan",link:"https://www.instagram.com/cadeladelvino",dist:"0 mi"},
+  {cat:"Restaurant",name:"Santaella",loc:"Santurce",lat:18.4440,lng:-66.0620,desc:"Elevated Puerto Rican cuisine",link:"https://www.santaellapr.com",dist:"3 mi"},
+  {cat:"Restaurant",name:"Marmalade",loc:"Old San Juan",lat:18.4660,lng:-66.1180,desc:"Fine dining tasting menu",link:"https://www.marmaladepr.com",dist:"0 mi"},
+  {cat:"Restaurant",name:"Cocina al Fondo",loc:"Santurce",lat:18.4445,lng:-66.0630,desc:"Seasonal Puerto Rican cuisine",link:"https://www.cocinaalfondopr.com",dist:"3 mi"},
+  {cat:"Restaurant",name:"Cocina Abierta",loc:"Condado",lat:18.4560,lng:-66.0740,desc:"Global tasting menu concept",link:"https://www.cocinaabierta.net",dist:"4 mi"},
+  {cat:"Restaurant",name:"Casita Miramar",loc:"Miramar",lat:18.4510,lng:-66.0730,desc:"Classic Puerto Rican dining — request outdoor seating",link:"https://www.casitamiramar.com",dist:"3 mi"},
+  {cat:"Hike",name:"Charco Prieto",loc:"Bayamón",lat:18.3570,lng:-66.1340,desc:"Natural swimming hole / river hike",link:"https://www.discoverpuertorico.com/profile/charco-prieto/9636",dist:"30 mi"},
+  {cat:"Hike",name:"Charco Azul",loc:"Vega Baja",lat:18.4220,lng:-66.3620,desc:"River waterfall hike",link:"https://www.discoverpuertorico.com/profile/charco-azul/9656",dist:"45 mi"},
+  {cat:"Hike / Beach",name:"Cerro Gordo Beach & Trails",loc:"Vega Alta",lat:18.4930,lng:-66.3380,desc:"Coastal walking trails and beach access",link:"https://www.discoverpuertorico.com/profile/cerro-gordo-beach/9648",dist:"25 mi"},
+  {cat:"Beach",name:"Balneario El Escambrón",loc:"San Juan",lat:18.4680,lng:-66.0890,desc:"Calm-water beach near Old San Juan",link:"https://www.discoverpuertorico.com/profile/balneario-el-escambron/9244",dist:"2 mi"},
+  {cat:"Beach",name:"Piñones",loc:"Loíza / Isla Verde",lat:18.4500,lng:-65.9630,desc:"Beach with local kiosks and food stalls",link:"https://www.discoverpuertorico.com/profile/pinones/9265",dist:"10 mi"},
+  {cat:"Water Activity",name:"Laguna Grande Bio Bay",loc:"Fajardo",lat:18.3690,lng:-65.7430,desc:"Night kayak tour in glowing bioluminescent bay",link:"https://www.discoverpuertorico.com/profile/laguna-grande/9058",dist:"35 mi"},
+  {cat:"Island Excursion",name:"Vieques",loc:"via Ceiba ferry",lat:18.1263,lng:-65.4401,desc:"Offshore island — beaches and bio bay; overnight recommended",link:"https://www.discoverpuertorico.com/profile/vieques/9277",dist:"45 mi to ferry"},
+  {cat:"Island Excursion",name:"Culebra",loc:"via Ceiba ferry",lat:18.3107,lng:-65.3029,desc:"Flamenco Beach — one of the best beaches in the world; full-day trip",link:"https://www.discoverpuertorico.com/profile/culebra/9276",dist:"45 mi to ferry"},
+  {cat:"Neighborhood",name:"Old San Juan",loc:"",lat:18.4663,lng:-66.1057,desc:"Historic area — sunset walks and bars",link:"https://www.discoverpuertorico.com/destinations/san-juan",dist:"0 mi"},
+  {cat:"Bar",name:"La Factoria",loc:"Old San Juan",lat:18.4644,lng:-66.1163,desc:"Multi-room cocktail bar",link:"https://www.lafactoriapr.com",dist:"0 mi"},
+  {cat:"Bar",name:"Cannon Club",loc:"Old San Juan",lat:18.4650,lng:-66.1170,desc:"Piano bar in historic building",link:"https://www.cannonclubpr.com",dist:"0 mi"},
+  {cat:"Neighborhood",name:"Condado",loc:"",lat:18.4570,lng:-66.0730,desc:"Upscale neighborhood with South Beach feel",link:"https://www.discoverpuertorico.com/destinations/san-juan",dist:"4 mi"},
+  {cat:"Beach",name:"Condado Beach",loc:"Condado",lat:18.4590,lng:-66.0720,desc:"Urban beach — waves can be strong",link:"https://www.discoverpuertorico.com/profile/condado-beach/9245",dist:"4 mi"},
+
+  // Baby Activities
+  {cat:"Baby Activity",name:"Fly a Kite at El Morro",loc:"Viejo San Juan",lat:18.4710,lng:-66.1240,desc:"Fly kites at the iconic fort — wide open grass fields, ocean breeze, perfect for kids",link:"https://www.nps.gov/saju/index.htm",dist:"0 mi"},
+  {cat:"Baby Activity",name:"Parque de las Palomas",loc:"Viejo San Juan",lat:18.4633,lng:-66.1168,desc:"Pigeon park — kids can feed the birds. Either adorable or chaotic, no in-between 😂",link:"https://www.discoverpuertorico.com/profile/parque-de-las-palomas/9159",dist:"0 mi"},
+  {cat:"Baby Activity",name:"La Posita de Piñones",loc:"Carolina",lat:18.4510,lng:-65.9580,desc:"Shallow, calm, clear water — perfect beach day with a baby. No waves.",link:"https://www.discoverpuertorico.com/profile/pinones/9265",dist:"10 mi"},
+  {cat:"Baby Activity",name:"Parque de las Ciencias",loc:"Bayamón",lat:18.3960,lng:-66.1530,desc:"NASA-affiliated science museum — fun and educational for kids and adults",link:"https://www.discoverpuertorico.com/profile/parque-de-las-ciencias/9154",dist:"15 mi"},
+
+  // Breakfast
+  {cat:"Breakfast",name:"Bistro Cafe",loc:"Isla Verde, Carolina",lat:18.4490,lng:-66.0040,desc:"Massive plates, good brunch spot",link:"https://www.instagram.com/bistrocafepr",dist:"8 mi"},
+  {cat:"Breakfast",name:"Pinky's",loc:"Condado",lat:18.4555,lng:-66.0755,desc:"Quick casual breakfast spot",link:"https://www.instagram.com/pinkyscondado",dist:"4 mi"},
+  {cat:"Breakfast",name:"MUSA",loc:"Calle Cerra, Santurce",lat:18.4435,lng:-66.0618,desc:"Chic brunch spot",link:"https://www.instagram.com/musapr",dist:"3 mi"},
+
+  // Everyday Food
+  {cat:"Restaurant",name:"Bebos Cafe",loc:"San Juan",lat:18.4480,lng:-66.0650,desc:"Solid everyday food spot",link:"https://www.instagram.com/beboscafe",dist:"3 mi"},
+  {cat:"Restaurant / Street Food",name:"Kioskos de Luquillo",loc:"Luquillo",lat:18.3730,lng:-65.7170,desc:"Must-hit if going to El Yunque — beachside food kiosks",link:"https://www.discoverpuertorico.com/profile/luquillo-kiosks/9100",dist:"30 mi"},
+  {cat:"Street Food",name:"Piñones Street Food",loc:"Carolina",lat:18.4520,lng:-65.9600,desc:"Ultimate beach + street food experience",link:"https://www.discoverpuertorico.com/profile/pinones/9265",dist:"10 mi"},
+
+  // Going out
+  {cat:"Restaurant",name:"Pirilo Pizza Rustica",loc:"Old San Juan",lat:18.4652,lng:-66.1158,desc:"Worth the wait — incredible pizza 🍕",link:"https://www.pirilopizza.com",dist:"0 mi"},
+  {cat:"Restaurant",name:"Nagoya Sushi",loc:"Condado",lat:18.4558,lng:-66.0745,desc:"Sushi spot in Condado",link:"https://www.instagram.com/nagoyapr",dist:"4 mi"},
+  {cat:"Restaurant",name:"Chloé",loc:"Condado",lat:18.4562,lng:-66.0750,desc:"Bougie atmosphere but good prices",link:"https://www.instagram.com/chloerestaurantpr",dist:"4 mi"},
+
+  // Late Night
+  {cat:"Late Night Food",name:"Los Pinos",loc:"Miramar",lat:18.4505,lng:-66.0740,desc:"Late night drunk food spot",link:"https://www.instagram.com/lospinospr",dist:"3 mi"},
+  {cat:"Late Night Food",name:"El Churry — Tripleta",loc:"San Juan",lat:18.4450,lng:-66.0660,desc:"DO NOT LEAVE PR without eating a tripleta from El Churry 🔥",link:"https://www.instagram.com/elchurrypr",dist:"~3 mi"},
+
+  // Nightlife neighborhoods
+  {cat:"Nightlife",name:"Calle San Sebastián",loc:"Viejo San Juan",lat:18.4665,lng:-66.1150,desc:"Everyday go-to nightlife. Drop-off: El Cafetin",link:"https://www.discoverpuertorico.com/destinations/san-juan",dist:"0 mi"},
+  {cat:"Nightlife",name:"Calle Cerra",loc:"Santurce",lat:18.4438,lng:-66.0615,desc:"Best local experience — bar hopping and restaurants",link:"https://www.discoverpuertorico.com/destinations/san-juan",dist:"3 mi"},
+  {cat:"Nightlife",name:"La Placita",loc:"Santurce",lat:18.4442,lng:-66.0640,desc:"Iconic area — can be tourist-heavy but still worth it",link:"https://www.discoverpuertorico.com/profile/plaza-del-mercado-de-santurce/9167",dist:"3 mi"},
+  {cat:"Nightlife",name:"Calle Loíza",loc:"Santurce",lat:18.4470,lng:-66.0560,desc:"Local/tourist bar hopping strip",link:"https://www.discoverpuertorico.com/destinations/san-juan",dist:"5 mi"},
+
+  // Clubs
+  {cat:"Club",name:"7eight7",loc:"San Juan",lat:18.4530,lng:-66.0700,desc:"Clubbing spot",link:"https://www.instagram.com/7eight7club",dist:"~4 mi"},
+  {cat:"Club",name:"Club Brava",loc:"El San Juan Hotel",lat:18.4485,lng:-66.0010,desc:"Clubbing spot at El San Juan Hotel",link:"https://www.instagram.com/clubbravapr",dist:"8 mi"},
+  {cat:"Club",name:"Fifty Eight",loc:"San Juan",lat:18.4525,lng:-66.0710,desc:"Clubbing spot",link:"https://www.instagram.com/fiftyeightpr",dist:"~4 mi"},
+
+  // Queer Nightlife
+  {cat:"Queer Nightlife",name:"Kweens Klub",loc:"Santurce",lat:18.4448,lng:-66.0625,desc:"Queer nightlife spot 🏳️‍🌈",link:"https://www.instagram.com/kweensklub",dist:"~3 mi"},
+  {cat:"Queer Nightlife",name:"Oasis Tapas & Lounge",loc:"Santurce",lat:18.4452,lng:-66.0635,desc:"Queer-friendly tapas and lounge 🏳️‍🌈",link:"https://www.instagram.com/oasistapaslounge",dist:"~3 mi"},
+
+  // Sports
+  {cat:"Sports",name:"Hiram Bithorn Stadium",loc:"San Juan",lat:18.4273,lng:-66.0614,desc:"Baseball stadium — catching at least one game here ⚾",link:"https://www.discoverpuertorico.com/profile/hiram-bithorn-stadium/9131",dist:"5 mi"},
+];
+
+const COLORS = {
+  "Restaurant": "#e74c3c",
+  "Restaurant / Bar": "#c0392b",
+  "Restaurant / Street Food": "#e67e22",
+  "Bar": "#9b59b6",
+  "Hike": "#27ae60",
+  "Hike / Beach": "#2ecc71",
+  "Beach": "#3498db",
+  "Water Activity": "#1abc9c",
+  "Island Excursion": "#16a085",
+  "Neighborhood": "#95a5a6",
+  "Baby Activity": "#f39c12",
+  "Breakfast": "#e91e63",
+  "Street Food": "#ff9800",
+  "Late Night Food": "#ff5722",
+  "Nightlife": "#8e24aa",
+  "Club": "#6a1b9a",
+  "Queer Nightlife": "#e040fb",
+  "Sports": "#00bcd4",
+};
+const DEFAULT_COLOR = "#ff6b35";
+
+function getColor(cat) {
+  if (COLORS[cat]) return COLORS[cat];
+  for (const key in COLORS) { if (cat.includes(key)) return COLORS[key]; }
+  return DEFAULT_COLOR;
+}
+
+function makeIcon(color) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:14px;height:14px;background:${color};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);"></div>`,
+    iconSize: [14, 14], iconAnchor: [7, 7], popupAnchor: [0, -10]
+  });
+}
+
+// Init map
+const map = L.map('map', { zoomControl: false }).setView([18.42, -66.05], 11);
+L.control.zoom({ position: 'topright' }).addTo(map);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap © CARTO', maxZoom: 19
+}).addTo(map);
+
+// Build markers
+const allMarkers = [];
+const categories = [...new Set(DATA.map(d => d.cat))].sort();
+
+DATA.forEach(d => {
+  const color = getColor(d.cat);
+  const marker = L.marker([d.lat, d.lng], { icon: makeIcon(color) });
+  const locStr = d.loc ? ` — ${d.loc}` : '';
+  marker.bindPopup(`
+    <div class="popup-cat">${d.cat}</div>
+    <div class="popup-name">${d.name}${locStr}</div>
+    <div class="popup-desc">${d.desc}</div>
+    <a class="popup-link" href="${d.link}" target="_blank">More info →</a>
+    <div class="popup-dist">📍 ${d.dist} from San Juan</div>
+  `, { maxWidth: 280 });
+  marker.addTo(map);
+  marker._data = d;
+  allMarkers.push(marker);
+});
+
+document.getElementById('count').textContent = `${DATA.length} spots`;
+
+// Filter buttons
+const filtersEl = document.getElementById('filters');
+const allBtn = document.createElement('button');
+allBtn.className = 'filter-btn active';
+allBtn.textContent = 'All';
+allBtn.onclick = () => {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  allBtn.classList.add('active');
+  allMarkers.forEach(m => { if (!map.hasLayer(m)) map.addLayer(m); });
+  document.getElementById('count').textContent = `${DATA.length} spots`;
+};
+filtersEl.appendChild(allBtn);
+
+categories.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.textContent = cat;
+  btn.style.borderColor = getColor(cat);
+  btn.onclick = () => {
+    const isActive = btn.classList.contains('active');
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (!isActive) {
+      btn.classList.add('active');
+      let count = 0;
+      allMarkers.forEach(m => {
+        if (m._data.cat === cat) { if (!map.hasLayer(m)) map.addLayer(m); count++; }
+        else { map.removeLayer(m); }
+      });
+      document.getElementById('count').textContent = `${count} spots`;
+    } else {
+      allBtn.classList.add('active');
+      allMarkers.forEach(m => { if (!map.hasLayer(m)) map.addLayer(m); });
+      document.getElementById('count').textContent = `${DATA.length} spots`;
+    }
+  };
+  filtersEl.appendChild(btn);
+});
+
+// Legend
+const legendEl = document.getElementById('legend');
+legendEl.innerHTML = '<h3>Categories</h3>' + categories.map(c =>
+  `<div class="legend-item"><div class="legend-dot" style="background:${getColor(c)}"></div>${c}</div>`
+).join('');
+</script>
+</body>
+</html>
